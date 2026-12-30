@@ -14,6 +14,25 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+## Project layout
+
+- `js/engine.js`: pure game logic (no DOM), covered by tests
+- `js/render.js`: canvas drawing
+- `js/storage.js`: high scores and settings in `localStorage`
+- `js/audio.js`: synthesized sound and vibration
+- `js/main.js`: DOM wiring, input and the game loop
+- `sw.js`, `manifest.webmanifest`: offline/installable app support
+
+## Tests
+
+```sh
+npm test
+```
+
+Uses the built-in Node test runner (Node 20+); there are no dependencies.
+
+When you change cached files, bump `?v=` in `index.html` and `CACHE` in `sw.js`.
+
 ## Controls
 
 - Move: Left/Right arrows or A/D; on touch screens, drag. Phones in portrait get a taller playfield.
