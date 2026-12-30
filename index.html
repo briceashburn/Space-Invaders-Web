@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Space Adventure 3398</title>
+  <link rel="icon" href="assets/GameIcon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas id="game" width="960" height="600"></canvas>
+
+    <section id="menu" class="overlay">
+      <h1>Space Adventure 3398</h1>
+      <button id="play">Play</button>
+      <h2>High Scores</h2>
+      <ol id="scores"></ol>
+      <p class="hint">Arrow keys / A D or drag to move &middot; Hold Space or touch to fire &middot; P pauses</p>
+    </section>
+
+    <section id="gameover" class="overlay hidden">
+      <h1>Game Over</h1>
+      <p id="summary"></p>
+      <form id="nameForm">
+        <input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
+        <button type="submit">Save score</button>
+      </form>
+      <button id="again">Play again</button>
+      <button id="toMenu">Menu</button>
+    </section>
+
+    <button id="pause" class="hidden">Pause (P)</button>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
