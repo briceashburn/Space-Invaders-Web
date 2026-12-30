@@ -1,6 +1,6 @@
 // Bump CACHE when any cached file changes so installed copies refresh.
-const CACHE = "space-adventure-v1";
-const FILES = ["./", "index.html", "style.css", "audio.js", "game.js", "manifest.webmanifest",
+const CACHE = "space-adventure-v2";
+const FILES = ["./", "index.html", "style.css?v=2", "audio.js?v=2", "game.js?v=2", "manifest.webmanifest",
   "assets/PlayerShip.png", "assets/EnemyShip.png", "assets/stillBackground.png",
   "assets/GameIcon.png", "assets/icon-180.png", "assets/icon-192.png", "assets/icon-512.png"];
 
