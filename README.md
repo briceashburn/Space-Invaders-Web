@@ -16,7 +16,7 @@ Then open http://localhost:8000.
 
 ## Controls
 
-- Move: Left/Right arrows or A/D; on touch screens, drag.
+- Move: Left/Right arrows or A/D; on touch screens, drag. Phones in portrait get a taller playfield.
 - Fire: hold Space; on touch screens, press and hold.
 - P pauses and resumes.
 

@@ -1,6 +1,6 @@
 "use strict";
 
-const W = 960, H = 600;
+let W = 960, H = 600, COLS = 10;
 const TICK_MS = 20; // original game ran at 50 ticks per second
 const SHIP = 50, ALIEN = 50;
 const POWER_TICKS = 500;
@@ -64,7 +64,19 @@ const keys = new Set();
 let touchX = null;
 let touchFire = false;
 
+// Pick a portrait world on tall screens (phones) and a landscape one otherwise.
+function applyLayout() {
+  const portrait = innerHeight > innerWidth;
+  W = portrait ? 540 : 960;
+  H = portrait ? 900 : 600;
+  COLS = portrait ? 7 : 10;
+  canvas.width = W;
+  canvas.height = H;
+  document.documentElement.style.setProperty("--ar", W / H);
+}
+
 function newGame() {
+  applyLayout();
   game = {
     player: { x: W / 2 - SHIP / 2, y: H * 0.8, health: 100, rapid: 0, shield: 0, cooldown: 0, flash: 0 },
     bullets: [], alienBullets: [], aliens: [], powerUps: [],
@@ -82,9 +94,10 @@ function spawnWave() {
   g.dir = 1;
   g.alienBullets = [];
   const count = 30 + Math.min(g.wave - 1, 10);
-  let x = W / 4, y = 15;
+  const left = (W - (COLS * 65 - 15)) / 2;
+  let x = left, y = 15;
   for (let i = 0; i < count; i++) {
-    if (i % 10 === 0) { x = W / 4 - 40; y += 60; }
+    if (i % COLS === 0) { x = left; y += 60; }
     g.aliens.push({ x: x + 5, y, shotActive: false, bullet: { x: 0, y: -15, w: 7, h: 10 } });
     x += 65;
   }
@@ -256,6 +269,7 @@ function start() {
 
 function showMenu() {
   running = false;
+  applyLayout();
   paused = false;
   renderScores();
   $("gameover").classList.add("hidden");
@@ -299,5 +313,6 @@ const release = () => { touchX = null; touchFire = false; };
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
 
+applyLayout();
 renderScores();
 requestAnimationFrame(frame);
