@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Space Adventure 3398</title>
   <link rel="icon" href="assets/GameIcon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Space 3398">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +21,10 @@
     <section id="menu" class="overlay">
       <h1>Space Adventure 3398</h1>
       <button id="play">Play</button>
+      <div id="difficulty" class="row">
+        <button data-level="easy">Easy</button><button data-level="normal">Normal</button><button data-level="hard">Hard</button>
+      </div>
+      <button id="mute" class="small"></button>
       <h2>High Scores</h2>
       <ol id="scores"></ol>
       <p class="hint">Arrow keys / A D or drag to move &middot; Hold Space or touch to fire &middot; P pauses</p>
@@ -32,6 +43,7 @@
 
     <button id="pause" class="hidden">Pause (P)</button>
   </main>
+  <script src="audio.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

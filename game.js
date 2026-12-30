@@ -4,6 +4,14 @@ let W = 960, H = 600, COLS = 10;
 const TICK_MS = 20; // original game ran at 50 ticks per second
 const SHIP = 50, ALIEN = 50;
 const POWER_TICKS = 500;
+const DIFFICULTY_KEY = "space-adventure-3398.difficulty";
+const DIFFICULTIES = {
+  easy: { extra: 0, shotOdds: 300 },
+  normal: { extra: 6, shotOdds: 200 },
+  hard: { extra: 12, shotOdds: 120 },
+};
+let difficulty = localStorage.getItem(DIFFICULTY_KEY);
+if (!DIFFICULTIES[difficulty]) difficulty = "normal";
 const SCORE_KEY = "space-adventure-3398.scores";
 
 const canvas = document.getElementById("game");
@@ -80,7 +88,7 @@ function newGame() {
   game = {
     player: { x: W / 2 - SHIP / 2, y: H * 0.8, health: 100, rapid: 0, shield: 0, cooldown: 0, flash: 0 },
     bullets: [], alienBullets: [], aliens: [], powerUps: [],
-    dir: 1, fast: false, score: 0, wave: 0, waveDelay: -1, tip: 0, tipShown: false, stars: makeStars(),
+    particles: [], shake: 0, dir: 1, fast: false, score: 0, wave: 0, waveDelay: -1, tip: 0, tipShown: false, stars: makeStars(),
   };
 }
 
@@ -93,7 +101,7 @@ function spawnWave() {
   g.fast = false;
   g.dir = 1;
   g.alienBullets = [];
-  const count = 30 + Math.min(g.wave - 1, 10);
+  const count = 24 + DIFFICULTIES[difficulty].extra + Math.min(g.wave - 1, 10);
   const left = (W - (COLS * 65 - 15)) / 2;
   let x = left, y = 15;
   for (let i = 0; i < count; i++) {
@@ -108,6 +116,14 @@ function shoot() {
   if (p.cooldown > 0) return;
   game.bullets.push({ x: p.x + SHIP / 2, y: p.y - 5, w: 7, h: 10 });
   p.cooldown = p.rapid > 0 ? 3 : 9;
+  sfx.play("shot");
+}
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3;
+    game.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 20 + Math.random() * 15, color });
+  }
 }
 
 function tick() {
@@ -125,7 +141,7 @@ function tick() {
   g.powerUps = g.powerUps.filter((u) => u.y <= H);
 
   if (!g.aliens.length) {
-    if (g.waveDelay < 0) { g.wave++; g.waveDelay = 0; }
+    if (g.waveDelay < 0) { g.wave++; g.waveDelay = 0; sfx.play("wave"); }
     else if (g.waveDelay++ >= 100) { g.waveDelay = -1; spawnWave(); }
   } else {
     updateAliens();
@@ -135,6 +151,8 @@ function tick() {
       const a = g.aliens.splice(i, 1)[0];
       b.y = -15;
       g.score += 10;
+      burst(a.x + ALIEN / 2, a.y + ALIEN / 2, "#c6f", 12);
+      sfx.play("hit");
       if (Math.random() < 0.2) g.powerUps.push({ type: ["rapid", "shield", "health"][Math.floor(Math.random() * 3)], x: a.x, y: a.y });
     }
   }
@@ -145,6 +163,7 @@ function tick() {
   const hitbox = { x: p.x, y: p.y, w: SHIP, h: SHIP };
   g.powerUps = g.powerUps.filter((u) => {
     if (!rectsOverlap(hitbox, { x: u.x, y: u.y, w: 28, h: 28 })) return true;
+    sfx.play("powerUp");
     if (u.type === "rapid") { p.rapid = POWER_TICKS; if (!g.tipShown) { g.tipShown = true; g.tip = 180; } }
     else if (u.type === "shield") p.shield = POWER_TICKS;
     else p.health = Math.min(100, p.health + 25);
@@ -155,7 +174,8 @@ function tick() {
     const b = a.bullet;
     if (a.shotActive && rectsOverlap(hitbox, b)) {
       b.y = H + 10;
-      if (!p.shield) { p.health -= 10; p.flash = 8; }
+      if (!p.shield) { p.health -= 10; p.flash = 8; g.shake = 8; }
+      sfx.play("playerHit");
     }
   }
 
@@ -163,6 +183,9 @@ function tick() {
   p.shield = Math.max(0, p.shield - 1);
   p.cooldown = Math.max(0, p.cooldown - 1);
   p.flash = Math.max(0, p.flash - 1);
+  g.shake = Math.max(0, g.shake - 1);
+  g.particles.forEach((q) => { q.x += q.vx; q.y += q.vy; q.life--; });
+  g.particles = g.particles.filter((q) => q.life > 0);
   if (p.health <= 0) endGame();
 }
 
@@ -174,7 +197,7 @@ function updateAliens() {
   const dx = 3 * g.dir * (g.fast ? 2 : 1);
   for (const a of g.aliens) {
     a.x += dx;
-    if (!a.shotActive && Math.floor(Math.random() * 200) === 0) {
+    if (!a.shotActive && Math.floor(Math.random() * DIFFICULTIES[difficulty].shotOdds) === 0) {
       a.bullet.x = a.x + ALIEN / 2;
       a.bullet.y = a.y + ALIEN * 0.9;
       a.shotActive = true;
@@ -188,6 +211,8 @@ function updateAliens() {
 
 function endGame() {
   running = false;
+  burst(game.player.x + SHIP / 2, game.player.y + SHIP / 2, "#f44", 30);
+  sfx.play("gameOver");
   $("pause").classList.add("hidden");
   $("summary").textContent = `Wave reached: ${game.wave}   Score: ${game.score}`;
   $("name").value = "";
@@ -201,6 +226,8 @@ function draw() {
   const g = game, p = g.player;
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (g.shake) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
   if (art.bg.complete) ctx.drawImage(art.bg, 0, 0, W, H);
   ctx.fillStyle = "#fff";
   g.stars.forEach((s) => ctx.fillRect(s.x, s.y, s.s, s.s));
@@ -217,6 +244,9 @@ function draw() {
   }
   ctx.fillStyle = "#ff0";
   g.bullets.forEach((b) => ctx.fillRect(b.x, b.y, b.w, b.h));
+  for (const q of g.particles) { ctx.globalAlpha = Math.min(1, q.life / 15); ctx.fillStyle = q.color; ctx.fillRect(q.x, q.y, 3, 3); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 
   if (p.health > 0) {
     ctx.drawImage(art.player, p.x, p.y, SHIP, SHIP);
@@ -258,6 +288,7 @@ function frame(now) {
 }
 
 function start() {
+  sfx.unlock();
   newGame();
   running = true;
   paused = false;
@@ -283,6 +314,14 @@ function togglePause() {
   $("pause").textContent = paused ? "Resume (P)" : "Pause (P)";
 }
 
+for (const btn of document.querySelectorAll("#difficulty button")) {
+  btn.onclick = () => { difficulty = btn.dataset.level; localStorage.setItem(DIFFICULTY_KEY, difficulty); syncSettings(); };
+}
+function syncSettings() {
+  for (const btn of document.querySelectorAll("#difficulty button")) btn.classList.toggle("active", btn.dataset.level === difficulty);
+  $("mute").textContent = sfx.muted ? "Sound: off" : "Sound: on";
+}
+$("mute").onclick = () => { sfx.unlock(); sfx.toggleMute(); syncSettings(); };
 $("play").onclick = start;
 $("again").onclick = start;
 $("toMenu").onclick = showMenu;
@@ -315,4 +354,7 @@ canvas.addEventListener("pointercancel", release);
 
 applyLayout();
 renderScores();
+syncSettings();
 requestAnimationFrame(frame);
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

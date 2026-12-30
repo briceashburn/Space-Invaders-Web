@@ -20,4 +20,9 @@ Then open http://localhost:8000.
 - Fire: hold Space; on touch screens, press and hold.
 - P pauses and resumes.
 
-High scores are stored in the browser's `localStorage`.
+## Features
+
+- Easy / Normal / Hard difficulty and a sound toggle (synthesized effects and vibration on phones).
+- Installable as an app: on iPhone use Share → Add to Home Screen; on Android use Install app. Works offline once loaded.
+
+High scores and settings are stored in the browser's `localStorage`, so they are per device.
