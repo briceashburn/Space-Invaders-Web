@@ -22,3 +22,4 @@ button:hover { background: #3396ff; }
 .small { font-size: clamp(12px, 1.8vw, 16px); }
 button.active { background: #3396ff; }
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+.label { font-size: clamp(12px, 1.8vw, 16px); color: #3396ff; margin-top: 4px; }

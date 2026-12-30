@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Space 3398">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main>
@@ -21,7 +21,8 @@
     <section id="menu" class="overlay">
       <h1>Space Adventure 3398</h1>
       <button id="play">Play</button>
-      <div id="difficulty" class="row">
+      <label class="label" id="difficultyLabel">Difficulty</label>
+      <div id="difficulty" class="row" role="group" aria-labelledby="difficultyLabel">
         <button data-level="easy">Easy</button><button data-level="normal">Normal</button><button data-level="hard">Hard</button>
       </div>
       <button id="mute" class="small">Sound: on</button>
@@ -43,7 +44,7 @@
 
     <button id="pause" class="hidden">Pause (P)</button>
   </main>
-  <script src="audio.js?v=2"></script>
-  <script src="game.js?v=2"></script>
+  <script src="audio.js?v=3"></script>
+  <script src="game.js?v=3"></script>
 </body>
 </html>

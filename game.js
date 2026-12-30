@@ -17,6 +17,9 @@ const SCORE_KEY = "space-adventure-3398.scores";
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const $ = (id) => document.getElementById(id);
+const show = (...ids) => ids.forEach((id) => $(id).classList.remove("hidden"));
+const hide = (...ids) => ids.forEach((id) => $(id).classList.add("hidden"));
+const difficultyButtons = document.querySelectorAll("#difficulty button");
 
 const img = (src) => Object.assign(new Image(), { src });
 const art = {
@@ -213,11 +216,10 @@ function endGame() {
   running = false;
   burst(game.player.x + SHIP / 2, game.player.y + SHIP / 2, "#f44", 30);
   sfx.play("gameOver");
-  $("pause").classList.add("hidden");
+  hide("pause");
   $("summary").textContent = `Wave reached: ${game.wave}   Score: ${game.score}`;
   $("name").value = "";
-  $("nameForm").classList.remove("hidden");
-  $("gameover").classList.remove("hidden");
+  show("nameForm", "gameover");
   draw();
 }
 
@@ -293,9 +295,8 @@ function start() {
   running = true;
   paused = false;
   acc = 0;
-  $("menu").classList.add("hidden");
-  $("gameover").classList.add("hidden");
-  $("pause").classList.remove("hidden");
+  hide("menu", "gameover");
+  show("pause");
 }
 
 function showMenu() {
@@ -303,9 +304,8 @@ function showMenu() {
   applyLayout();
   paused = false;
   renderScores();
-  $("gameover").classList.add("hidden");
-  $("pause").classList.add("hidden");
-  $("menu").classList.remove("hidden");
+  hide("gameover", "pause");
+  show("menu");
 }
 
 function togglePause() {
@@ -314,11 +314,11 @@ function togglePause() {
   $("pause").textContent = paused ? "Resume (P)" : "Pause (P)";
 }
 
-for (const btn of document.querySelectorAll("#difficulty button")) {
+for (const btn of difficultyButtons) {
   btn.onclick = () => { difficulty = btn.dataset.level; localStorage.setItem(DIFFICULTY_KEY, difficulty); syncSettings(); };
 }
 function syncSettings() {
-  for (const btn of document.querySelectorAll("#difficulty button")) btn.classList.toggle("active", btn.dataset.level === difficulty);
+  for (const btn of difficultyButtons) btn.classList.toggle("active", btn.dataset.level === difficulty);
   $("mute").textContent = sfx.muted ? "Sound: off" : "Sound: on";
 }
 $("mute").onclick = () => { sfx.unlock(); sfx.toggleMute(); syncSettings(); };
@@ -330,7 +330,7 @@ $("nameForm").onsubmit = (e) => {
   e.preventDefault();
   const record = saveScore($("name").value, game.score);
   $("summary").textContent += record ? "   NEW HIGH SCORE!" : "";
-  $("nameForm").classList.add("hidden");
+  hide("nameForm");
 };
 
 const keyMap = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", " ": "fire" };
