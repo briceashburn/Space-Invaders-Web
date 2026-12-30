@@ -68,7 +68,7 @@ let touchFire = false;
 function applyLayout() {
   const portrait = innerHeight > innerWidth;
   W = portrait ? 540 : 960;
-  H = portrait ? 900 : 600;
+  H = portrait ? Math.max(800, Math.min(1200, Math.round(540 * innerHeight / innerWidth))) : 600;
   COLS = portrait ? 7 : 10;
   canvas.width = W;
   canvas.height = H;
